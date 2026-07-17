@@ -183,12 +183,23 @@ app.whenReady().then(async () => {
   } else if (process.env.KIMI_DEMO) {
     // Demo drive: populate a session against the mock backend and open it in
     // the UI, leaving the app running for inspection.
-    win.webContents.once('did-finish-load', async () => {
+    const waitLoaded = async () => {
+      for (let i = 0; i < 90; i++) {
+        if (!win || win.isDestroyed()) return false;
+        const wc = win.webContents;
+        if (wc.getURL() && !wc.isLoading()) return true;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      return false;
+    };
+    (async () => {
+      if (!(await waitLoaded())) return console.error('demo: window never finished loading');
+      await new Promise((r) => setTimeout(r, 800));
       store.saveSettings({ permissionMode: 'full' });
       const session = store.createSession({ mode: 'work', title: 'Organize my workspace' });
       broadcast({ type: 'sessions:changed' });
       broadcast({ type: 'demo:open', sessionId: session.id });
-      session.messages.push({ role: 'user', content: 'SMOKE_TOOL_TEST: create a hello file in the workspace', ts: Date.now() });
+      session.messages.push({ role: 'user', content: process.env.KIMI_DEMO_MSG || 'SMOKE_TOOL_TEST: create a hello file in the workspace', ts: Date.now() });
       store.saveSession(session);
       broadcast({ type: 'session:updated', sessionId: session.id });
       try {
@@ -205,7 +216,7 @@ app.whenReady().then(async () => {
           console.log('demo screenshot written to', process.env.KIMI_DEMO_SHOT);
         }, 1500);
       }
-    });
+    })();
   }
 
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

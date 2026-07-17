@@ -14,7 +14,7 @@ the real product.
 | Kimi Work feature | Status |
 |---|---|
 | Work / Chat mode switch | ✅ |
-| Chat UI (streaming, Markdown, code blocks, thinking view) | ✅ |
+| Chat UI (streaming, Markdown, code blocks, LaTeX math, thinking view) | ✅ |
 | Workspace folders ("projects") with agent jail | ✅ |
 | "Ask permissions" / "Full access" permission model with approval dialog | ✅ |
 | Agent tools: read/write/edit files, shell, Python, URL fetch, time | ✅ |

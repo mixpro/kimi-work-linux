@@ -319,6 +319,8 @@ input, textarea, select { font-family: inherit; font-size: inherit; color: inher
 .md th { background: var(--bg-card); }
 .md a { color: var(--accent-text); }
 .md hr { border: none; border-top: 1px solid var(--border); margin: 0.8em 0; }
+.md .katex { font-size: 1.06em; }
+.md .katex-display { margin: 0.7em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 
 /* ---------- goal banner ---------- */
 .goal-banner {

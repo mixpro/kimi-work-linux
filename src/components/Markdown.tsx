@@ -1,21 +1,10 @@
 import React, { useMemo } from 'react';
-import { marked } from 'marked';
+import 'katex/dist/katex.min.css';
 import { kimi } from '../api';
-
-marked.setOptions({ breaks: true, gfm: true });
-
-// Minimal sanitizer for a local app: drop scripts/handlers, keep formatting.
-function sanitize(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '')
-    .replace(/\son\w+='[^']*'/gi, '')
-    .replace(/(href|src)="javascript:[^"]*"/gi, '$1="#"');
-}
+import { renderMarkdown } from '../math';
 
 export function Markdown({ text }: { text: string }) {
-  const html = useMemo(() => sanitize(marked.parse(text || '', { async: false }) as string), [text]);
+  const html = useMemo(() => renderMarkdown(text), [text]);
   return (
     <div
       className="md"

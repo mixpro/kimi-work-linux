@@ -50,6 +50,15 @@ function planDeltas(messages) {
     const names = messages.filter((m) => m.role === 'assistant' && m.tool_calls).flatMap((m) => m.tool_calls.map((t) => t.function.name));
     return [{ content: `SMOKE_OK: tool${names.length > 1 ? 's' : ''} ${[...new Set(names)].join(', ')} executed. The file hello-from-kimi.txt is in your workspace.` }];
   }
+  if (last.includes('MATH_TEST')) {
+    return [{ content: String.raw`The governing equation
+
+$$t = \frac{m \cdot c_p \cdot \Delta T}{P_{delivered} - P_{losses}}$$
+
+For 1 L of water, $80 \rightarrow 90\ ^\circ\mathrm{C}$ with $c_p = 4184\ \mathrm{J/(kg \cdot K)}$:
+
+$$\Delta T = 90 - 80 = 10\ \mathrm{K}$$` }];
+  }
   const echo = last.replace(/\s+/g, ' ').slice(0, 80);
   return [
     { content: `Hello from the **mock Kimi backend**.\n\nYou said: "${echo}".\n\n` },
