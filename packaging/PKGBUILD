@@ -1,0 +1,78 @@
+# Maintainer: saeedh
+pkgname=kimi-work-linux
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Kimi Work desktop AI agent for Linux (Electron, uses the system electron runtime)'
+arch=('any')
+url='https://github.com/saeedh/Kimi_linux_app'
+license=('MIT')
+depends=('electron' 'python3')
+makedepends=('pnpm' 'nodejs')
+optdepends=(
+  'ollama: local OpenAI-compatible model endpoint'
+)
+install=kimi-work.install
+source=(
+  'kimi-work.sh'
+  'kimi-work.desktop'
+)
+sha256sums=('SKIP' 'SKIP')
+
+# Build straight from the source tree this PKGBUILD lives in (packaging/..).
+_srcdir="$startdir/.."
+
+prepare() {
+  cd "$_srcdir"
+  # devDependencies only — the renderer build needs vite/typescript/react plugins.
+  # pnpm-workspace.yaml already allows electron's postinstall (binary download).
+  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm rebuild electron
+}
+
+build() {
+  cd "$_srcdir"
+  pnpm build   # vite build -> dist/
+}
+
+package() {
+  cd "$_srcdir"
+
+  # App payload — main process uses only node:* builtins, the renderer is
+  # pre-built static files, so no node_modules ship at all.
+  install -dm755 "$pkgdir/usr/lib/kimi-work"
+  cp -r --no-preserve=ownership electron dist assets package.json "$pkgdir/usr/lib/kimi-work/"
+
+  # Launcher + desktop entry + license
+  install -Dm755 "$srcdir/kimi-work.sh" "$pkgdir/usr/bin/kimi-work"
+  install -Dm644 "$srcdir/kimi-work.desktop" "$pkgdir/usr/share/applications/kimi-work.desktop"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/licenses/$pkgname/LICENSE" <<'EOF'
+MIT License
+
+Copyright (c) 2026 saeedh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+EOF
+
+  # Icons into the hicolor theme (sizes that actually exist in assets/)
+  install -Dm644 assets/icon-48.png   "$pkgdir/usr/share/icons/hicolor/48x48/apps/kimi-work.png"
+  install -Dm644 assets/icon-128.png  "$pkgdir/usr/share/icons/hicolor/128x128/apps/kimi-work.png"
+  install -Dm644 assets/icon.png      "$pkgdir/usr/share/icons/hicolor/256x256/apps/kimi-work.png"
+  install -Dm644 assets/icon-512.png  "$pkgdir/usr/share/icons/hicolor/512x512/apps/kimi-work.png"
+  install -Dm644 assets/icon.svg      "$pkgdir/usr/share/icons/hicolor/scalable/apps/kimi-work.svg"
+}

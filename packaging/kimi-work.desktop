@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Kimi Work
+Comment=Local desktop AI agent — Kimi Work for Linux
+Exec=kimi-work %U
+Icon=kimi-work
+Terminal=false
+Categories=Utility;Development;
+Keywords=AI;agent;assistant;kimi;moonshot;
+StartupNotify=true
+StartupWMClass=kimi-work
