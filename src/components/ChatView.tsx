@@ -116,9 +116,31 @@ export function ChatView(p: Props) {
   const [text, setText] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
   const [menu, setMenu] = useState<'none' | 'permission' | 'model' | 'project'>('none');
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const empty = !p.session || p.session.messages.length === 0;
+
+  const onDragEnter = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    dragDepth.current += 1;
+    setDragging(true);
+  };
+  const onDragLeave = () => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setDragging(false);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    const paths = Array.from(e.dataTransfer.files)
+      .map((f) => { try { return kimi.getFilePath(f); } catch { return ''; } })
+      .filter(Boolean);
+    if (paths.length) setAttachments((a) => [...new Set([...a, ...paths])].slice(0, 8));
+  };
 
   useLayoutEffect(() => {
     const ta = taRef.current;
@@ -153,7 +175,8 @@ export function ChatView(p: Props) {
   const project = p.projects.find((x) => x.id === p.selectedProject);
 
   const composer = (
-    <div className="composer-wrap">
+    <div className={`composer-wrap ${dragging ? 'dragging' : ''}`}>
+      {dragging && <div className="drop-hint">Drop files to attach</div>}
       <div className="composer">
         {attachments.length > 0 && (
           <div className="chips">
@@ -265,7 +288,13 @@ export function ChatView(p: Props) {
   );
 
   return (
-    <div className="chat-view">
+    <div
+      className="chat-view"
+      onDragEnter={onDragEnter}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
       {goal && goal.status === 'active' && (
         <div className="goal-banner">
           <IconSparkle size={15} />

@@ -31,8 +31,17 @@ app.setDesktopName('kimi-work.desktop');
 // package.json name before this override — see dataDir().
 app.setName('kimi-work');
 
+// Test/demo instances get their own Electron profile so they never fight the
+// real app over the single-instance lock (they share the same app name).
+if (process.env.KIMI_DATA_DIR) {
+  app.setPath('userData', process.env.KIMI_DATA_DIR + '-electron-profile');
+}
+
 const gotLock = app.requestSingleInstanceLock();
-if (!gotLock) app.quit();
+if (!gotLock) {
+  console.warn(`Another Kimi Work instance holds the single-instance lock (or a stale Singleton* lock exists in ${app.getPath('userData')}) — exiting.`);
+  app.quit();
+}
 
 let win = null;
 let store, runner, cronEngine, cronStoreFacade, powerBlockerId = null;

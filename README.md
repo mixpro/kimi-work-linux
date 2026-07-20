@@ -21,7 +21,7 @@ the real product.
 | Goal Mode (`/goal <objective> [:: <criterion>]`) — multi-round autonomy with reviewer | ✅ |
 | Scheduled Tasks (cron engine, Once/Daily/Weekly/Monthly, keep-awake) | ✅ |
 | Session history, rename/delete, persisted to disk | ✅ |
-| Attachments (text files inlined, images to multimodal models) | ✅ |
+| Attachments (drag & drop, collapsible cards, image thumbnails, text inlined, images to multimodal models) | ✅ |
 | Light + dark theme, Ctrl+K new task, Ctrl+, settings | ✅ |
 | Agent Swarm (300 cloud sub-agents) | ❌ Moonshot cloud feature — segmented control shown disabled |
 | WebBridge browser automation | ❌ placeholder page |

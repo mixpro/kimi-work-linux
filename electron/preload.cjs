@@ -1,7 +1,7 @@
 // Preload bridge — exposes a minimal, typed surface as window.kimi.
 // Sandbox + contextIsolation are on; this is the only channel to main.
 
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
 
@@ -42,6 +42,8 @@ contextBridge.exposeInMainWorld('kimi', {
   openExternal: (url) => invoke('shell:openExternal', url),
   pickFiles: () => invoke('dialog:pickFiles'),
   readImageData: (p) => invoke('file:readImage', p),
+  // Absolute path for a dropped File object (Electron's sanctioned API).
+  getFilePath: (file) => webUtils.getPathForFile(file),
 
   // events from main (streaming, permissions, list changes)
   onEvent: (cb) => {

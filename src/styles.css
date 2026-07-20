@@ -160,6 +160,12 @@ input, textarea, select { font-family: inherit; font-size: inherit; color: inher
 
 /* ---------- composer ---------- */
 .composer-wrap { width: min(720px, calc(100% - 48px)); margin: 0 auto 22px; position: relative; }
+.composer-wrap.dragging .composer { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.drop-hint {
+  position: absolute; inset: -10px; z-index: 5; display: flex; align-items: center; justify-content: center;
+  border: 2px dashed var(--accent); border-radius: 22px; background: var(--accent-soft);
+  color: var(--accent-text); font-weight: 550; font-size: 14px; pointer-events: none; opacity: 0.94;
+}
 .hero .composer-wrap { margin-top: 26px; margin-bottom: 0; }
 .composer {
   background: var(--bg); border: 1px solid var(--border-strong); border-radius: 18px;

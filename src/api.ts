@@ -95,6 +95,7 @@ interface KimiBridge {
   openExternal(url: string): Promise<void>;
   pickFiles(): Promise<string[]>;
   readImageData(path: string): Promise<string | null>;
+  getFilePath(file: File): string;
   onEvent(cb: (ev: KimiEvent) => void): () => void;
 }
 
