@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('kimi', {
   showItem: (p) => invoke('shell:showItem', p),
   openExternal: (url) => invoke('shell:openExternal', url),
   pickFiles: () => invoke('dialog:pickFiles'),
+  readImageData: (p) => invoke('file:readImage', p),
 
   // events from main (streaming, permissions, list changes)
   onEvent: (cb) => {

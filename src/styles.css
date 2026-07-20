@@ -232,6 +232,38 @@ input, textarea, select { font-family: inherit; font-size: inherit; color: inher
   color: var(--text-2);
 }
 
+/* ---------- attachments (collapsible cards + image thumbnails) ---------- */
+.user-msg-body { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 88%; }
+.attach-card {
+  width: min(560px, 100%); border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg-card); font-size: 13px; overflow: hidden; text-align: left;
+}
+.attach-head { display: flex; align-items: center; gap: 8px; padding: 7px 11px; cursor: pointer; }
+.attach-head:hover { background: var(--bg-hover); }
+.attach-name { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-meta { flex: 1; text-align: right; color: var(--text-3); font-size: 11.5px; white-space: nowrap; }
+.attach-preview {
+  margin: 0 11px 8px; font-family: var(--mono); font-size: 11.5px; color: var(--text-3);
+  white-space: pre-wrap; word-break: break-all; max-height: 3.2em; overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.attach-full {
+  border-top: 1px solid var(--border); padding: 10px 12px; font-family: var(--mono);
+  font-size: 12px; line-height: 1.5; max-height: 400px; overflow: auto;
+  white-space: pre-wrap; word-break: break-word;
+}
+.btn.tiny { padding: 2px 9px; font-size: 11.5px; border: 1px solid var(--border-strong); border-radius: 7px; flex-shrink: 0; }
+.attach-image { position: relative; cursor: zoom-in; max-width: 320px; }
+.attach-image img {
+  max-width: 320px; max-height: 220px; border-radius: 12px;
+  border: 1px solid var(--border); display: block;
+}
+.attach-image-name {
+  position: absolute; left: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.55); color: #fff;
+  font-size: 11px; border-radius: 6px; padding: 2px 7px; max-width: calc(100% - 16px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
 /* ---------- messages ---------- */
 .messages { flex: 1; overflow-y: auto; padding: 24px 0 12px; }
 .msg { width: min(760px, calc(100% - 48px)); margin: 0 auto 18px; }
@@ -284,7 +316,7 @@ input, textarea, select { font-family: inherit; font-size: inherit; color: inher
 .tool-body { border-top: 1px solid var(--border); padding: 10px 12px; }
 .tool-body pre {
   font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word;
-  max-height: 300px; overflow-y: auto;
+  max-height: 340px; overflow-y: auto;
 }
 .tool-result { margin-top: 8px; color: var(--text-2); border-top: 1px dashed var(--border); padding-top: 8px; }
 .tool-ok { color: var(--ok); }

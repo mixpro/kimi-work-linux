@@ -199,7 +199,18 @@ app.whenReady().then(async () => {
       const session = store.createSession({ mode: 'work', title: 'Organize my workspace' });
       broadcast({ type: 'sessions:changed' });
       broadcast({ type: 'demo:open', sessionId: session.id });
-      session.messages.push({ role: 'user', content: process.env.KIMI_DEMO_MSG || 'SMOKE_TOOL_TEST: create a hello file in the workspace', ts: Date.now() });
+      const demoMsg = process.env.KIMI_DEMO_MSG || 'SMOKE_TOOL_TEST: create a hello file in the workspace';
+      const userMsg = { role: 'user', content: demoMsg, ts: Date.now(), attachments: undefined };
+      if (demoMsg === 'ATTACH_DEMO') {
+        // Exercises collapsible attachment cards + image thumbnails.
+        const sample = Array.from({ length: 40 }, (_, i) => `line ${i + 1}: sample attachment content for the collapsible card`).join('\n');
+        userMsg.content = `please review these two files\n\n<attached-file name="sample-data.txt">\n${sample}\n</attached-file>`;
+        userMsg.attachments = [
+          { name: 'icon.png', path: path.join(__dirname, '..', 'assets', 'icon.png'), kind: 'image' },
+          { name: 'sample-data.txt', path: '/tmp/sample-data.txt', kind: 'text' },
+        ];
+      }
+      session.messages.push(userMsg);
       store.saveSession(session);
       broadcast({ type: 'session:updated', sessionId: session.id });
       try {

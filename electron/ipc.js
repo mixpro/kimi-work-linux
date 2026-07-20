@@ -104,14 +104,15 @@ export function registerIpc({ store, runner, cronStore, getWindow, broadcast, ap
         const name = path.basename(p);
         if (IMAGE_EXTS.has(ext) && stat.size <= IMAGE_ATTACH_CAP) {
           extraImages.push(`data:image/${ext === '.jpg' ? 'jpeg' : ext.slice(1)};base64,${fs.readFileSync(p).toString('base64')}`);
-          attachNotes.push(name);
+          attachNotes.push({ name, path: p, kind: 'image' });
         } else if (stat.size <= TEXT_ATTACH_CAP) {
-          content += `\n\n<attached-file name="${name}">\n${fs.readFileSync(p, 'utf8')}\n</attached-file>`;
-          attachNotes.push(name);
+          const safe = name.replace(/["<>&]/g, '_');
+          content += `\n\n<attached-file name="${safe}">\n${fs.readFileSync(p, 'utf8')}\n</attached-file>`;
+          attachNotes.push({ name, path: p, kind: 'text' });
         } else {
-          attachNotes.push(`${name} (skipped: too large)`);
+          attachNotes.push({ name: `${name} (skipped: too large)`, path: p, kind: 'skipped' });
         }
-      } catch (err) { attachNotes.push(`${a.path} (error: ${err.message})`); }
+      } catch (err) { attachNotes.push({ name: `${a.path} (error: ${err.message})`, path: a.path, kind: 'skipped' }); }
     }
 
     session.messages.push({ role: 'user', content, ts: Date.now(), attachments: attachNotes });
@@ -210,5 +211,18 @@ export function registerIpc({ store, runner, cronStore, getWindow, broadcast, ap
     const win = getWindow();
     const r = await dialog.showOpenDialog(win, { title: 'Attach files', properties: ['openFile', 'multiSelections'] });
     return r.canceled ? [] : r.filePaths;
+  });
+
+  // Re-read an image attachment from disk for inline thumbnails (base64 is
+  // deliberately not persisted in session files).
+  ipcMain.handle('file:readImage', (_e, p) => {
+    try {
+      const ext = path.extname(String(p)).toLowerCase();
+      if (!IMAGE_EXTS.has(ext)) return null;
+      const stat = fs.statSync(String(p));
+      if (!stat.isFile() || stat.size > IMAGE_ATTACH_CAP) return null;
+      const mime = ext === '.jpg' ? 'image/jpeg' : `image/${ext.slice(1)}`;
+      return `data:${mime};base64,${fs.readFileSync(String(p)).toString('base64')}`;
+    } catch { return null; }
   });
 }

@@ -19,13 +19,15 @@ export interface ToolCall {
   result?: string;
 }
 
+export interface AttachmentRef { name: string; path: string; kind: 'image' | 'text' | 'skipped'; }
+
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
   reasoning?: string;
   toolCalls?: ToolCall[];
   ts: number;
-  attachments?: string[];
+  attachments?: (string | AttachmentRef)[];
   synthetic?: boolean;
 }
 
@@ -92,6 +94,7 @@ interface KimiBridge {
   showItem(p: string): Promise<void>;
   openExternal(url: string): Promise<void>;
   pickFiles(): Promise<string[]>;
+  readImageData(path: string): Promise<string | null>;
   onEvent(cb: (ev: KimiEvent) => void): () => void;
 }
 

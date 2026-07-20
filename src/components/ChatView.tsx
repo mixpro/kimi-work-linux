@@ -1,7 +1,9 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { kimi, Message, Project, Session, Settings, ToolCall } from '../api';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { kimi, AttachmentRef, Message, Project, Session, Settings, ToolCall } from '../api';
 import { Markdown } from './Markdown';
 import { KimiLogo } from './Logo';
+import { AttachmentCard, ImageAttachment } from './AttachmentCard';
+import { splitUserContent } from '../attachments';
 import {
   IconPlus, IconShield, IconChevronDown, IconArrowUp, IconStop, IconFolder,
   IconTerminal, IconFile, IconClock, IconGlobe, IconCheck, IconX, IconAttach, IconSparkle,
@@ -69,6 +71,29 @@ function AssistantMessage({ msg, streaming }: { msg: Message; streaming?: boolea
       {streaming && !msg.content && !msg.toolCalls?.length && <div className="typing"><span /><span /><span /></div>}
       {streaming && msg.content && <span className="cursor" />}
       {msg.toolCalls?.map((c) => <ToolCard key={c.id} call={c} />)}
+    </div>
+  );
+}
+
+function UserMessage({ msg }: { msg: Message }) {
+  const { text, files } = useMemo(() => splitUserContent(msg.content), [msg.content]);
+  const attachments = msg.attachments ?? [];
+  const images = attachments.filter((a): a is AttachmentRef => typeof a !== 'string' && a.kind === 'image');
+  // Legacy string notes and skipped files render as plain chips; text
+  // attachments are covered by their cards, images by thumbnails.
+  const chips = attachments
+    .map((a) => (typeof a === 'string' ? a : a.kind === 'skipped' ? a.name : null))
+    .filter(Boolean) as string[];
+  return (
+    <div className={`msg user ${msg.synthetic ? 'synthetic' : ''}`}>
+      <div className="user-msg-body">
+        {text && <div className="user-bubble">{text}</div>}
+        {chips.length > 0 && (
+          <div className="chips">{chips.map((n) => <span className="chip" key={n}><IconAttach size={12} /> {n}</span>)}</div>
+        )}
+        {images.map((a) => <ImageAttachment key={a.path} name={a.name} path={a.path} />)}
+        {files.map((f, idx) => <AttachmentCard key={`${f.name}-${idx}`} file={f} />)}
+      </div>
     </div>
   );
 }
@@ -271,14 +296,7 @@ export function ChatView(p: Props) {
           <div className="messages" ref={listRef}>
             {p.session!.messages.map((m, i) =>
               m.role === 'user' ? (
-                <div key={i} className={`msg user ${m.synthetic ? 'synthetic' : ''}`}>
-                  <div className="user-bubble">
-                    {m.attachments?.length ? (
-                      <div className="chips">{m.attachments.map((a) => <span className="chip" key={a}><IconAttach size={12} /> {a}</span>)}</div>
-                    ) : null}
-                    {m.content}
-                  </div>
-                </div>
+                <UserMessage key={i} msg={m} />
               ) : (
                 <AssistantMessage key={i} msg={m} />
               ),
