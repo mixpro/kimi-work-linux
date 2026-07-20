@@ -29,6 +29,7 @@ export const IconSettings = (p: P) => <I {...p}><circle cx="12" cy="12" r="3" />
 export const IconTerminal = (p: P) => <I {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9l3 3-3 3M12 15h5" /></I>;
 export const IconFile = (p: P) => <I {...p}><path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /><path d="M14 2v4h4" /></I>;
 export const IconCheck = (p: P) => <I {...p}><path d="M4 12.5l5 5L20 6.5" /></I>;
+export const IconCopy = (p: P) => <I {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></I>;
 export const IconDot = ({ color, size = 7 }: { color?: string; size?: number }) => (
   <span style={{ width: size, height: size, borderRadius: '50%', background: color || 'var(--accent)', display: 'inline-block', flexShrink: 0 }} />
 );

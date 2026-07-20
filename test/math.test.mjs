@@ -16,7 +16,8 @@ test('display math renders as KaTeX display block, underscores intact', () => {
   assert.match(html, /katex-display/, 'has display wrapper');
   assert.match(html, /katex/, 'has katex markup');
   assert.ok(!html.includes('$$'), 'no raw $$ left');
-  assert.ok(!html.includes('\\frac'), 'no raw latex left');
+  assert.ok(html.match(/<span class="katex"/), 'rendered katex present');
+  assert.ok(!/<\/span>\s*\\frac/.test(html), 'no bare latex outside data-tex');
   assert.ok(!/<em>delivered<\/em>/.test(html), 'markdown did not eat the underscores');
 });
 
@@ -41,6 +42,28 @@ test('currency dollars are left alone', () => {
 test('invalid latex degrades gracefully', () => {
   const html = renderMarkdown('$$\\frac{1}{$');
   assert.ok(html.length > 0);
+});
+
+test('code blocks get a header with language label and copy icon', () => {
+  const html = renderMarkdown('run this:\n\n```bash\necho "hi" && ls\n```');
+  assert.match(html, /class="code-block"/);
+  assert.match(html, /class="code-lang">bash</);
+  assert.match(html, /class="seg-copy"/);
+  assert.match(html, /echo &quot;hi&quot; &amp;&amp; ls/, 'code content preserved (escaped)');
+});
+
+test('display math carries its LaTeX source in data-tex, attribute-escaped', () => {
+  const html = renderMarkdown('$$x = \\frac{1}{2}$$');
+  assert.match(html, /class="math-block"/);
+  assert.match(html, /data-tex="x = \\frac\{1\}\{2\}"/);
+  const tricky = renderMarkdown('$$a "q" <b> & c$$');
+  assert.match(tricky, /data-tex="a &quot;q&quot; &lt;b&gt; &amp; c"/);
+});
+
+test('inline math gets no copy wrapper', () => {
+  const html = renderMarkdown('value $v_0$ here');
+  assert.ok(!html.includes('math-block'));
+  assert.match(html, /class="katex"(?!-display)/);
 });
 
 test('sanitizer still strips scripts and handlers', () => {

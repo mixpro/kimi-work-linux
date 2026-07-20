@@ -57,7 +57,11 @@ $$t = \frac{m \cdot c_p \cdot \Delta T}{P_{delivered} - P_{losses}}$$
 
 For 1 L of water, $80 \rightarrow 90\ ^\circ\mathrm{C}$ with $c_p = 4184\ \mathrm{J/(kg \cdot K)}$:
 
-$$\Delta T = 90 - 80 = 10\ \mathrm{K}$$` }];
+$$\Delta T = 90 - 80 = 10\ \mathrm{K}$$
+
+Compute it yourself:
+
+` + '```bash\npython3 -c "m=1; cp=4184; dT=10; P=1500; print(f\'t = {m*cp*dT/P:.1f} s\')"\n```' }];
   }
   const echo = last.replace(/\s+/g, ' ').slice(0, 80);
   return [
